@@ -4,6 +4,12 @@ December 12, 2026 · [Requirements](../pillar-1-event-clipping.md) · [Status an
 
 Start with an uploaded event recording and two choices: **find highlights** or **find this sponsor**. Reuse the local FFmpeg and OpenCV worker for both. The first paid experiment should answer a specific question: does a video model find more clips that an editor would publish, particularly quiet moments the activity detector overlooks?
 
+| Follow-up brief | Decision it supports |
+| --- | --- |
+| [Concert signals](concert-signals.md) | Which cues recover moments an editor would post, and when is song recognition worth its cost? |
+| [Sponsor detection and editing](sponsor-and-editing.md) | How can a sponsor stay readable through a portrait crop, hook or camera switch? |
+| [Live capture and providers](live-and-providers.md) | Which ingest option meets the venue's requirements, and how much delay and spend does it add? |
+
 ## What already works locally
 
 The local prototype’s `worker/studio.py` measures changes in sound level, spectrum and motion, ranks non-overlapping windows, and exports up to three 12-second clips. It can add an opening text hook. Its input limit is ten minutes. The highlight exporter preserves the source framing. In `worker/analyze.py` and `worker/logo.py`, an uploaded logo is matched against sampled frames to produce visibility intervals. The verification entry point accepts up to 90 seconds. Groq transcription already has an integration that returns word timestamps. These are local reuse candidates. The shared GitHub repository currently hosts the P1 documents.
