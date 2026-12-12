@@ -6,6 +6,8 @@ HYPEUP turns uploaded `.mp4` event footage into up to **3 non-overlapping 7–15
 
 See the [implementation research](pillar-1/implementation-research.md) and [Pillar I status tracker](pillar-1/STATUS.md) for options, costs and current work.
 
+> [2026-12-12 11:08] [@Dorian-Dumitru Pop] The [Pillar 1 field guide](../pillar_1/README.md) includes a post-hackathon live pilot, a reproducible connection-reset rehearsal, concert and sponsor selection methods, and worked show budgets.
+
 ## Requirements
 
 ## Hackathon MVP Scope (12h–24h Sprint)
