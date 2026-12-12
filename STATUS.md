@@ -26,6 +26,7 @@
 ## Done
 | Git User | Lane | Summary | Commit / Tag | Completed |
 | :--- | :--- | :--- | :--- | :--- |
+| [2026-12-12 11:18] [@Dorian-Dumitru Pop] | SWE 3 | [Local TikTok demo companion](pillar_1/account-pilot.md): Romanian CTA, second-device capture and clips-only review; synthetic and pipe rehearsals passed | `feat/worker-account-live-pilot` | 2026-12-12 11:18 |
 | @Cristian Andrei Pop | Setup | Added `AGENTS.md`, `STATUS.md`, `DECISIONS.md`, `contracts/`, and attribution hook | bootstrap | 2026-12-12 10:23 |
 | @Cristian Andrei Pop | Docs / Pillar I | Audited Pillar I docs, cut deprecated/unverified claims, and aligned repo configs | working-tree | 2026-12-12 10:37 |
 | @dorianpop1512@gmail.com | P1 demo | [2026-12-12 10:54] [@dorianpop1512@gmail.com] Paused by request. Saved the [rehearsal handoff](docs/pillar-1/STATUS.md) and generated fallback media. Coca-Cola footage validation is pending. | feat/pillar-1-demo-audit | 2026-12-12 10:54 |
