@@ -10,6 +10,10 @@ The local prototype’s `worker/studio.py` measures changes in sound level, spec
 
 A 48-second synthetic recording had a louder tone from 20–30 seconds. The worker ranked 19.5–31.5 seconds first and rendered three 12-second files, as measured by ffprobe. Four focused local tests passed, including logo rotation, reacquisition and lookalike rejection on generated frames. This establishes that extraction and matching run. Concert highlight quality, sponsor recall under stage lighting and processing speed on a full event still need measurement.
 
+To reproduce the baseline in the local prototype, generate a 320×180, 12 fps FFmpeg `testsrc2` clip with 8 kHz mono audio. Use a 440 Hz tone at amplitude 0.6 from 20 to 30 seconds and 0.01 elsewhere. Encode H.264/AAC and pass the MP4 to `studio.select_media` in a temporary output directory. The ranked start times in this run were 19.5, 4.5 and 32.0 seconds. The focused test command from the local worker directory is `python -m unittest test_studio.StudioTest.test_selects_distinct_high_activity_windows test_logo`.
+
+A second fixture tested sponsor framing. We placed the demo logo eight pixels from the left edge of a 640×360 synthetic stage for seconds 1–7. The local matcher reported 1.125–7.000 seconds in the original, then zero matches after a centered 202×360 crop. It also reported zero matches on the unbranded control. Recheck sponsor visibility on the rendered portrait export.
+
 ## Three implementation paths
 
 | Path | Best use | Cost and main tradeoff |
@@ -56,5 +60,9 @@ Keep the model ID configurable. Google lists May 7, 2027 for the 3.1 Flash-Lite 
 2. Run the existing baseline, the same shortlist with video-model ranking, and a model pass with coverage across the full recording. Compare the top five clips per event blind. Count editor-accepted clips, reference moments missed, false sponsor appearances and sponsor visibility after cropping.
 3. Record editor correction time, processing latency, actual cost per source hour and cost per accepted clip. Keep separate results for highlights and sponsors. Choose the simplest path that meets the team’s quality and turnaround targets.
 4. Wire the winning selector into a background job. Analyze long recordings in bounded, overlapping chunks using absolute source times, merge duplicates, save the edit list, and render on export. Checkpoint completed chunks so an interrupted job can resume. Harden the recorded-file path before benchmarking live capture.
+
+**Evaluation handoff.** Keep one row per reference moment with event ID, source ID, start/end time, signal, sponsor ID if relevant, reviewer and publishability decision. Record suggestions separately so a reviewer can mark a missed moment even if all systems skipped it. Deduplicate overlapping suggestions about the same event before scoring. Report accepted clips out of five and distinct reference moments recovered out of all marked moments. For sponsors, also count false alerts per source hour and seconds of logo visibility lost to the crop. Split recordings by event so footage of the same performance stays together.
+
+For tooling, Label Studio can mark ranges on a video timeline and track logo boxes. For component comparisons, AudioSet has labeled applause and cheering excerpts, and the Harmonix Set provides structural annotations for pop recordings. These can isolate a detector error cheaply. Keep the final score on locally relevant event footage. Check recording rights separately from annotation terms when assembling a shared evaluation set. [Label Studio timeline](https://labelstud.io/tags/timelinelabels) · [Logo box annotation](https://labelstud.io/templates/video_object_detector.html) · [AudioSet metadata and terms](https://research.google.com/audioset/download.html) · [Harmonix Set](https://github.com/urinieto/harmonixset)
 
 Automatic posting and image-quality verification are future work in the [P1 requirements](../pillar-1-event-clipping.md). Record findings, measurements and open decisions in the [status tracker](STATUS.md).

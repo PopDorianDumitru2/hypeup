@@ -2,6 +2,8 @@
 
 HypeUp helps users find moments in event footage and turn them into short, editable clips for social media.
 
+See the [implementation research](pillar-1/implementation-research.md) and [Pillar I status tracker](pillar-1/STATUS.md) for options, costs and current work.
+
 ## Requirements
 
 1. **Find moments by purpose.** Let the user choose between finding interesting event moments and finding moments in which the brand appears.
