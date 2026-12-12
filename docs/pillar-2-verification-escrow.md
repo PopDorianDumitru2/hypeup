@@ -1,6 +1,9 @@
 # Pillar II — Clip verification, anti-fraud and escrow
 
 > [2026-12-12 10:59] [@david] First draft from the handwritten P II sheet, the whiteboard and the pillar summary. Open decisions are listed at the end.
+> [2026-12-12 11:30] [@david] Linked the Pillar II research folder; aligned EMV and held-funds wording with it.
+
+See the [implementation research](pillar-2/implementation-research.md) and [Pillar II status tracker](pillar-2/STATUS.md). Research briefs: [metrics and scraping](pillar-2/metrics-and-scraping.md) · [content checks](pillar-2/content-checks.md) · [held funds and payouts](pillar-2/escrow-and-payouts.md).
 
 An influencer submits a clip to a campaign. HYPEUP checks it against the brand's rules and, when every required rule passes, releases that video's payout from escrow. The result is one `AuditScorecard` (`contracts/types.ts`, `contracts/schemas.py`).
 
@@ -26,9 +29,9 @@ AI steps are described by capability (vision, transcript, sentiment, safety). Th
 
 2. **Submission flow.** The influencer uploads an `.mp4` (or pastes a TikTok/Instagram post URL) to a campaign, with the post caption. Status moves `PENDING → AUDITING → VERIFIED | REJECTED`. The scorecard shows every rule, its evidence and the audited frames. A rejected submission lists the failed rules and can be resubmitted. Uploading a file must always work for the stage demo.
 
-3. **Escrow and payout (simulated).** Creating a campaign funds escrow with its budget (P III). A `VERIFIED` submission releases `payoutPerVideoEur` minus the platform commission and lowers `escrowRemainingEur`. No real money moves.
+3. **Held funds and payout (simulated).** Creating a campaign funds escrow with its budget (P III). A `VERIFIED` submission releases `payoutPerVideoEur` minus the platform commission and lowers `escrowRemainingEur`. No real money moves. Call it "held funds" or "pay on verification" in the product: payment providers reserve "escrow" for a legal arrangement they don't offer ([why](pillar-2/escrow-and-payouts.md#naming-avoid-escrow)).
 
-4. **Earned media value.** Each scorecard shows `emvEur` from a documented CPM-style formula on views and engagement, so brands see what they got for the payout.
+4. **Earned media value.** Each scorecard shows `emvEur` from one documented formula, shown next to the number: `views / 1000 × CPM + likes × $0.10 + comments × $1.00` (CPM $6 TikTok, $9 Instagram) ([source and caveats](pillar-2/escrow-and-payouts.md#earned-media-value)).
 
 5. **Popular clips check (Pro feature, limited).** Pull popular existing posts that mention the brand or campaign hashtag, run the same rules, and list them as `OrganicLead`s: creators who already promoted the brand and could be invited. Limit the number of checks per plan. Use cached scraped results for the demo.
 
@@ -49,7 +52,7 @@ AI steps are described by capability (vision, transcript, sentiment, safety). Th
 - Detailed fraud detection (follower quality, view velocity, comment patterns).
 - Product matching from a reference image.
 - Re-check metrics after N days before releasing payout.
-- Real escrow through a payment provider.
+- Real held funds through a licensed provider (Stripe Connect separate charges and transfers is the first candidate).
 
 ## Open decisions
 
