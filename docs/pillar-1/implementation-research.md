@@ -4,6 +4,12 @@
 
 December 12, 2026 · [Requirements](../pillar-1-event-clipping.md) · [Status](STATUS.md)
 
+| Follow-up brief | Decision it supports |
+| --- | --- |
+| [Concert signals](concert-signals.md) | Which cues recover moments an editor would post, and when is song recognition worth its cost? |
+| [Sponsor detection and editing](sponsor-and-editing.md) | How can a sponsor stay readable through a portrait crop, hook or camera switch? |
+| [Live capture and providers](live-and-providers.md) | Which ingest option meets the venue's requirements, and how much delay and spend does it add? |
+
 ## Current Repository Reality
 
 `services/ai-worker/` currently contains only `README.md` — no worker code, logo matcher, or tests are committed yet. Uncommitted local prototype references (`worker/studio.py`, `worker/analyze.py`, `worker/logo.py`, and synthetic test counts) have been removed until implemented and verified in this repository.
@@ -11,6 +17,8 @@ December 12, 2026 · [Requirements](../pillar-1-event-clipping.md) · [Status](S
 ## Recommended Hackathon Architecture (`services/ai-worker`, Port `8001`)
 
 Start from an uploaded `.mp4` and two modes (**Find Event Highlights** or **Find Sponsor Appearances**), reusing the same pipeline primitives as Pillar II:
+
+## Three implementation paths
 
 1. **Local FFmpeg Pre-Filter & Slicer (Zero API Cost):**
    - Measure audio loudness/energy spikes (`ebur128` / `astats`) and scene cuts (`scdet`) to shortlist candidate 15–20s windows.

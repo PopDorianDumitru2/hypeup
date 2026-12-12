@@ -4,6 +4,10 @@
 
 HYPEUP turns uploaded `.mp4` event footage into up to **3 non-overlapping 7–15 second highlight clips** using FFmpeg and multimodal AI, aligned with the locked `EventClip` contract (`contracts/types.ts`, `contracts/schemas.py`).
 
+See the [implementation research](pillar-1/implementation-research.md) and [Pillar I status tracker](pillar-1/STATUS.md) for options, costs and current work.
+
+## Requirements
+
 ## Hackathon MVP Scope (12h–24h Sprint)
 
 1. **Two selection modes:** Let the user pick **Find Event Highlights** or **Find Sponsor Appearances** for an uploaded `.mp4` recording.
