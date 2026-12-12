@@ -1,0 +1,22 @@
+
+# HYPEUP Starter Ignores
+node_modules/
+.venv/
+venv/
+__pycache__/
+*.pyc
+.env
+.env.local
+.env.*.local
+.next/
+dist/
+build/
+*.mp4
+*.mov
+*.mp3
+*.wav
+*.sqlite
+*.db
+tmp/
+uploads/
+.DS_Store

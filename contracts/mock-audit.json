@@ -1,0 +1,40 @@
+{
+  "submissionId": "sub_demo_001",
+  "campaignId": "camp_beach_please_redbull",
+  "influencerHandle": "@andrei.vibes",
+  "videoUrl": "/demo/passed-clip.mp4",
+  "status": "VERIFIED",
+  "pipelineMode": "TRANSCRIPT_TARGETED",
+  "metrics": {
+    "views": 64200,
+    "likes": 4810,
+    "comments": 192,
+    "durationSec": 24,
+    "engagementRatio": 0.0779,
+    "fraudSuspected": false
+  },
+  "transcript": "Suntem la Beach, Please! si ne tinem energia sus cu Red Bull rece toata noaptea! Clip realizat in parteneriat cu campania oficiala.",
+  "sentiment": "POSITIVE",
+  "ruleChecks": [
+    { "ruleKey": "metrics_views", "label": "Minimum Views & Anti-Fraud Ratio", "passed": true, "evidence": "64,200 views | 7.79% engagement ratio (organic)" },
+    { "ruleKey": "brand_mentions", "label": "Brand Verbal Mention", "passed": true, "evidence": "Mentioned 'Red Bull' 1x at 00:05.2" },
+    { "ruleKey": "logo_visibility", "label": "Logo / Product Placement", "passed": true, "evidence": "Red Bull can detected across 3 frames (avg 9.4% screen area)" },
+    { "ruleKey": "sentiment", "label": "Positive Sentiment", "passed": true, "evidence": "Enthusiastic tone about festival energy" },
+    { "ruleKey": "disclosure", "label": "Campaign Disclosure", "passed": true, "evidence": "Explicit partnership disclosure detected in transcript" },
+    { "ruleKey": "brand_safety", "label": "No Competitors / Hate Speech", "passed": true, "evidence": "Zero banned competitors or unsafe content in video/caption" }
+  ],
+  "auditedFrames": [
+    {
+      "timestampSec": 5.2,
+      "imageUrl": "/demo/frame-5s.jpg",
+      "detections": [
+        { "label": "Red Bull", "isCompetitor": false, "confidence": 0.96, "box2d": [410, 320, 740, 605], "screenAreaPct": 9.4 }
+      ]
+    }
+  ],
+  "avgLogoAreaPct": 9.4,
+  "emvEur": 412.50,
+  "payoutReleasedEur": 125.00,
+  "auditCostUsd": 0.011,
+  "latencyMs": 6420
+}
