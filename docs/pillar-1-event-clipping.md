@@ -1,30 +1,37 @@
-# Pillar I — AI event clipping
+# Pillar I — AI Event Clipping (Lean Event Clip Studio)
 
-HypeUp helps users find moments in event footage and turn them into short, editable clips for social media.
+> [2026-12-12 10:37] [@Cristian Andrei Pop] Aligned Pillar I requirements with `AGENTS.md`, `DECISIONS.md`, and `contracts/EventClip`.
 
-## Requirements
+HYPEUP turns uploaded `.mp4` event footage into up to **3 non-overlapping 7–15 second highlight clips** using FFmpeg and multimodal AI, aligned with the locked `EventClip` contract (`contracts/types.ts`, `contracts/schemas.py`).
 
-1. **Find moments by purpose.** Let the user choose between finding interesting event moments and finding moments in which the brand appears.
-2. **Cut and reframe clips.** Let the AI agent extract a clip from the source footage and reframe it for the intended output.
-3. **Combine footage.** Let the agent mix video segments into a single clip. The rules for combining footage remain open.
-4. **Use audio and video signals to find moments.**
+## Hackathon MVP Scope (12h–24h Sprint)
 
-   | Signal | What to look for |
+1. **Two selection modes:** Let the user pick **Find Event Highlights** or **Find Sponsor Appearances** for an uploaded `.mp4` recording.
+2. **Up to 3 timestamped FFmpeg clips (7–15s):** Export up to 3 non-overlapping `.mp4` clips (`startSec`, `endSec`, `clipUrl`) via `services/ai-worker` (`POST /clips`), with optional opening text hook.
+3. **Locked signals mapped to `EventClip.reasonTag`:**
+
+   | `reasonTag` | Signal Definition |
    | --- | --- |
-   | Crowd noise | Peaks in crowd noise or crowd noise above its usual level. |
-   | Artist speech | Moments when the artist speaks, with sentiment analysis to help identify notable remarks. |
-   | Event moments | The artist entering or leaving the stage, and emotional moments during the event. |
-   | Song matching | When a song is playing and where its chorus falls. |
-   | Visual peaks | Striking visual moments such as fireworks. |
-   | Human connection | Moments of meaningful interaction between people. |
-   | Meme potential | Moments that could work as memes or be shared for their humor or reactions. |
-   | Audio proximity | The notes call for an audio proximity signal. Define what proximity measures and how it affects clip selection. |
+   | `CROWD_PEAK` | Rolling audio loudness/energy spikes (`ebur128`/`astats`) and scene activity verified by Gemini. |
+   | `SPONSOR_VISIBLE` | Target brand/logo detection via Gemini multimodal vision using normalized `0..1000` `[ymin, xmin, ymax, xmax]` bounding boxes (shared with Pillar II). |
+   | `CHORUS_DROP` | High-energy musical transitions or lyric/vocal peaks from audio energy + Deepgram Nova-3 word timestamps / Gemini audio-video check. |
+   | `FIREWORKS` | Striking visual peaks detected via FFmpeg scene-change scoring (`scdet`) and verified by Gemini. |
 
-5. **Keep clips short.** Produce clips 7–15 seconds long and allow a hook at the beginning.
-6. **Provide an editable timeline.** Show the suggested clips on a timeline where the user can review and edit them.
-7. **Support live events.** Support live event footage in the clipping workflow. Specify the supported inputs and when clip suggestions should become available.
+4. **Deterministic stage-demo fallback:** `MOCK_AI=true` with local FFmpeg slicing must always produce valid `EventClip[]` responses offline so the live stage demo never depends on external APIs.
 
-## Future work
+## Explicit Hackathon Guardrails (Out of MVP Scope)
 
-- Verify image quality during clip selection.
-- Automatically publish clips to social platforms.
+Per `AGENTS.md` and `DECISIONS.md`, the following are **excluded** from the 24h hackathon build:
+- **No interactive timeline editor** (no waveform/trimming UI or Peaks.js integration).
+- **No live event ingest** (no RTMP/HLS/MediaMTX/Mux live streaming).
+- **No multi-camera footage mixing** (single uploaded `.mp4` per job).
+- **No custom YOLO training** (zero-shot/multimodal detection via Gemini).
+- **Cut / Not planned — "Audio proximity":** Removed because physical distance cannot be reliably inferred from a single amplified concert audio mix.
+
+## Post-Hackathon Roadmap
+
+- Subject/logo-aware 9:16 crop reframing.
+- Multi-segment footage mixing and editable timeline review.
+- Live event ingest and low-latency clip suggestions.
+- Quiet human-connection moments, artist speech sentiment, and image-quality filtering.
+- Automated social publishing.

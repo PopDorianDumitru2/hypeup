@@ -1,60 +1,50 @@
-# Implementing Pillar I
+# Implementing Pillar I — Lean Event Clip Studio
 
-December 12, 2026 · [Requirements](../pillar-1-event-clipping.md) · [Status and handoff](STATUS.md)
+> [2026-12-12 10:37] [@Cristian Andrei Pop] Audited and replaced unverified/deprecated claims with web-verified Dec 2026 specs aligned to `services/ai-worker/`.
 
-Start with an uploaded event recording and two choices: **find highlights** or **find this sponsor**. Reuse the local FFmpeg and OpenCV worker for both. The first paid experiment should answer a specific question: does a video model find more clips that an editor would publish, particularly quiet moments the activity detector overlooks?
+December 12, 2026 · [Requirements](../pillar-1-event-clipping.md) · [Status](STATUS.md)
 
-## What already works locally
+## Current Repository Reality
 
-The local prototype’s `worker/studio.py` measures changes in sound level, spectrum and motion, ranks non-overlapping windows, and exports up to three 12-second clips. It can add an opening text hook. Its input limit is ten minutes. The highlight exporter preserves the source framing. In `worker/analyze.py` and `worker/logo.py`, an uploaded logo is matched against sampled frames to produce visibility intervals. The verification entry point accepts up to 90 seconds. Groq transcription already has an integration that returns word timestamps. These are local reuse candidates. The shared GitHub repository currently hosts the P1 documents.
+`services/ai-worker/` currently contains only `README.md` — no worker code, logo matcher, or tests are committed yet. Uncommitted local prototype references (`worker/studio.py`, `worker/analyze.py`, `worker/logo.py`, and synthetic test counts) have been removed until implemented and verified in this repository.
 
-A 48-second synthetic recording had a louder tone from 20–30 seconds. The worker ranked 19.5–31.5 seconds first and rendered three 12-second files, as measured by ffprobe. Four focused local tests passed, including logo rotation, reacquisition and lookalike rejection on generated frames. This establishes that extraction and matching run. Concert highlight quality, sponsor recall under stage lighting and processing speed on a full event still need measurement.
+## Recommended Hackathon Architecture (`services/ai-worker`, Port `8001`)
 
-## Three implementation paths
+Start from an uploaded `.mp4` and two modes (**Find Event Highlights** or **Find Sponsor Appearances**), reusing the same pipeline primitives as Pillar II:
 
-| Path | Best use | Cost and main tradeoff |
+1. **Local FFmpeg Pre-Filter & Slicer (Zero API Cost):**
+   - Measure audio loudness/energy spikes (`ebur128` / `astats`) and scene cuts (`scdet`) to shortlist candidate 15–20s windows.
+   - Slice and export up to 3 non-overlapping 7–15s `.mp4` clips matching `EventClip` (`contracts/schemas.py`).
+   - Powers the deterministic `MOCK_AI=true` fallback for live stage demos.
+
+2. **Speech-to-Text (Primary — Deepgram Nova-3, Aligned with `.env.example`):**
+   - Native Romanian (`ro`) and automatic language detection (`detect_language=true`) with word-level timestamps and per-second billing (no minimum duration).
+   - Verified pre-recorded pricing: **`$0.0043–$0.0048/min`** monolingual (`~$0.26–$0.29/hr`) and **`$0.0052–$0.0058/min`** multilingual (`~$0.31–$0.35/hr`).
+   - *Post-hackathon batch alternative:* **Groq Whisper Large v3 Turbo** (`$0.04/hr`, 10s minimum billed duration, 25 MB free / 100 MB paid upload limit) if optimizing pure batch cost at scale.
+
+3. **Selective Multimodal Ranking & Logo Detection (`gemini-3.5-flash-lite`):**
+   - **Model ID:** Default to `gemini-3.5-flash-lite` (GA since July 21, 2026; no shutdown date announced; configurable via `GEMINI_MODEL`). **Do not** default to `gemini-3.1-flash-lite` (scheduled shutdown May 7, 2027).
+   - **Verified Standard Pricing (`ai.google.dev`):** **`$0.30 / 1M`** input tokens (text, image, video, audio) and **`$2.50 / 1M`** output tokens (including thinking tokens).
+   - **Verified Token Accounting:** **70 video tokens/frame** at `MEDIA_RESOLUTION_LOW` / `MEDIA_RESOLUTION_MEDIUM` / default (`280` at `MEDIA_RESOLUTION_HIGH`), ~5 text tokens per `MM:SS` timestamp, and ~25–32 audio tokens/s (budgeted conservatively at 32/s).
+   - **Illustrative 1-Hour Source Budget (Selective Windows):** Twelve 20s candidate windows (`240s` at 1 FPS low/medium resolution) + `3,600` prompt tokens + `2,400` output tokens:
+     - Video + timestamps: `240 × (70 + 5) = 18,000` input tokens
+     - Audio: `240 × 32 = 7,680` input tokens
+     - Prompt text: `3,600` input tokens → **`29,280` total input tokens (`$0.0088`)** + **`2,400` output tokens (`$0.0060`)** ≈ **`$0.015`** in Gemini model fees per source hour.
+     - *Sensitivity check:* Scanning all 60 minutes continuously at 1 FPS low/medium res consumes `3,600 × (70 + 5 + 32) = 385,200` media input tokens (`~$0.116` input alone).
+   - **Shared Sponsor Logic:** Outputs `0..1000` `[ymin, xmin, ymax, xmax]` logo boxes and `reasonTag` (`CROWD_PEAK`, `SPONSOR_VISIBLE`, `CHORUS_DROP`, `FIREWORKS`).
+
+## Verified Build-vs-Buy Comparison
+
+| Path | Verified Pricing / Terms (Dec 2026) | Fit for HYPEUP |
 | --- | --- | --- |
-| Local detection and rendering | A baseline for every experiment. Score event footage, match a supplied sponsor logo, then cut and crop the original. | No external inference charge. Budget for decoding, rendering and storage. Energy and motion favor loud, busy scenes. [FFmpeg filters](https://ffmpeg.org/ffmpeg-filters.html) |
-| Local worker plus selective video analysis | Recommended pilot. Send short candidate windows with sound to Gemini and ask for an observable reason, source interval and suggested hook. Include windows sampled independently of activity so quiet moments get considered. | Pay per token. The example below is about **$0.05 in model fees per source hour**, including a separate timestamped transcript. A model can propose a moment whose timestamp or sponsor identification needs correction. [Video inputs and sampling](https://ai.google.dev/gemini-api/docs/video-understanding) · [Gemini rates](https://ai.google.dev/gemini-api/docs/pricing#gemini-3.1-flash-lite) |
-| Managed clipping or video search | Use OpusClip as an end-to-end editing benchmark. Try TwelveLabs when the same recordings need repeated searches such as “the artist thanks the crowd.” HypeUp can render search results using the original media. | OpusClip lists Pro at **$29/month** with limited API access. API processing is credit-based, with a ten-credit minimum per project. Check the workspace entitlement before projecting volume. TwelveLabs lists a **3 GB free tier** and **$29/month Plus** with 50 GB and a capped workload allowance. Storage capacity alone does not determine searchable hours. [OpusClip plans](https://www.opus.pro/pricing) · [API metering](https://www.opus.pro/tools/ffmpeg-alternative) · [TwelveLabs plans](https://www.twelvelabs.io/pricing) · [Search API](https://docs.twelvelabs.io/docs/guides/search) |
+| **Custom FFmpeg + Deepgram Nova-3 + Gemini 3.5 Flash-Lite (Chosen)** | `~$0.28–$0.37/hr` (Deepgram Nova-3 + Gemini selective windows; `~$0.055/hr` if swapped to Groq Whisper batch) + worker compute | Full control over `EventClip` contract, sponsor rules, Romanian speech, and `MOCK_AI=true` demo fallback. |
+| **OpusClip (Benchmark only)** | Pro `$29/mo` (`300` credits/mo, 1 credit = 1 min); API in beta on Pro/Max/Business with **10-credit minimum per API project** | Too rigid and costly per short API job; cannot enforce custom sponsor-verification contracts. |
+| **TwelveLabs (Post-hackathon archive search)** | Free `3 GB` storage; Plus `$29/mo` (`50 GB` Managed Intelligence storage + workload allowance) | Only worthwhile post-hackathon if organizers repeatedly search large multi-event video archives. |
 
-## Pilot budget
+## Explicitly Rejected / Deprecated Technologies (Do Not Use)
 
-Illustrative USD costs for **one hour from one camera**. Multiple recordings of the same event each count toward source hours. The estimates use list prices checked December 12, 2026. Quality, runtime, provider usage and actual charges on event footage remain unmeasured.
-
-| Component | Assumption | Estimated cost |
-| --- | --- | ---: |
-| Transcript | One billed hour of Groq Whisper Large V3 Turbo. Use chunks within upload limits and account for overlap. | $0.0400 |
-| Video ranking | Gemini 3.1 Flash-Lite, standard tier. Twelve 20-second windows, sampled at one frame/s. Assume 66 video tokens/frame at low resolution, 32 audio tokens/s, 3,600 total prompt tokens and 2,400 total output tokens including thinking. | $0.0123 |
-| Worker compute | Illustrative Linux/x86 US East Fargate worker with 1 vCPU and 2 GB, running 30–120 minutes per source hour. Benchmark this assumption on the intended machine. | $0.025–0.099 |
-| **Modeled variable subtotal** | **Transcript, ranking and worker only** | **$0.077–0.151 per source hour** |
-
-The ranking calculation uses 19,440 text/video tokens at $0.25 per million, 7,680 audio tokens at $0.50 per million and 2,400 output tokens at $1.50 per million. Actual usage varies with media resolution, metadata, prompt length and retries. At 100 source hours the example gives roughly **$5.23 for models** or **$7.70–15.15 with the modeled worker**, before storage, transfers, requests, live ingest, tax and staff time. As a sensitivity check, scanning all 60 minutes at the same frame and audio rates costs about **$0.117 for media input alone**. Benchmark that option alongside shortlisting if it recovers useful quiet moments. [Groq rates and file limits](https://console.groq.com/docs/speech-to-text) · [Gemini rates](https://ai.google.dev/gemini-api/docs/pricing#gemini-3.1-flash-lite) · [Video token accounting](https://ai.google.dev/gemini-api/docs/video-understanding) · [Worker pricing example](https://aws.amazon.com/fargate/pricing/)
-
-For a pilot, cap the windows per event, record actual tokens and worker seconds, and reuse results keyed by source interval, model and prompt version. Count accepted clips and editor minutes alongside spend. Shortlists save little money if a reviewer still watches the full recording to recover missed moments.
-
-Keep the model ID configurable. Google lists May 7, 2027 for the 3.1 Flash-Lite shutdown and names 3.5 Flash-Lite as its replacement. Check the chosen model’s rates and sampling settings again before a production rollout. [Gemini model lifecycle](https://ai.google.dev/gemini-api/docs/deprecations)
-
-## Research leads by requirement
-
-| Topic | First approach and alternative | Question for the next investigator |
-| --- | --- | --- |
-| Crowd response | Combine a rolling loudness baseline with a sound-event classifier such as YAMNet. Preserve separate audience and stage audio when available. [YAMNet](https://www.tensorflow.org/hub/tutorials/yamnet) | Does adding a cheering or applause score reduce false positives from bass drops and loud PA audio? |
-| Artist speech | Transcribe likely speech with word timestamps. Rank remarks using the words, neighboring audio and audience response. Compare the existing Groq integration with local faster-whisper. [Groq](https://console.groq.com/docs/speech-to-text) · [faster-whisper](https://github.com/SYSTRAN/faster-whisper) | Do Romanian, English and mixed-language remarks survive crowd noise? Does the proposed clip contain the entire line? |
-| Entrances, exits and visual peaks | Use shot boundaries and short sequences of frames to narrow the search. Compare image-text retrieval with video-model review for entrances, fireworks and changes of scene. [PySceneDetect](https://www.scenedetect.com/docs/latest/api/detectors.html) · [SigLIP 2](https://huggingface.co/google/siglip2-base-patch16-224) | Can the detector distinguish a performer entering from a camera cutting to someone already on stage? Do strobes trigger false highlights? |
-| Song and chorus | Identify recordings with AudD and align the returned track timecode to known chorus boundaries. For live arrangements or unmatched tracks, compare repetition in chroma features with a music structure model. [AudD timecodes](https://docs.audd.io/enterprise/) · [librosa recurrence](https://librosa.org/doc/main/api/generated/librosa.segment.recurrence_matrix.html) · [All-In-One structure analyzer](https://github.com/mir-aidj/all-in-one) | Which approach finds the chorus on covers, medleys and crowd singalongs? Check model-weight rights for commercial use before adoption. |
-| Human connection and meme potential | Include quiet samples. Ask the video model to describe an observable exchange or setup and reaction, with timestamps. Have two editors independently choose which clips they would post. [Gemini video](https://ai.google.dev/gemini-api/docs/video-understanding) | How often do editors agree, and how many accepted clips did the local shortlist miss altogether? |
-| Audio proximity | Get examples of what “near” should mean. If the goal is to select the clearest camera recording, compare mic feeds using speech clarity and direct versus reverberant sound. | Do we have synchronized feeds and labels? A single amplified mono concert mix gives little evidence of physical distance. |
-| Sponsor appearances | Use the supplied artwork and the local matcher, then verify adjacent frames. Keep one evidence frame and a bounding box per candidate. Compare with Google Video Intelligence on catalogued logos. Make product packaging a separate reference-image experiment. [Google logo recognition](https://docs.cloud.google.com/video-intelligence/docs/feature-logo-recognition) | Does it find small Romanian sponsor marks on LEDs or moving shirts? Measure misses and false matches separately, including similar lettering. |
-| Reframing, hooks and mixing | Track the performer or sponsor within each shot and smooth a 9:16 crop. Fall back to fitting the original frame when subject and logo cannot fit together. Build edits from ordered source ranges, including an optional opening hook. Normalize video and audio before concatenation. [AutoFlip design](https://research.google/blog/autoflip-an-open-source-framework-for-intelligent-video-reframing/) · [FFmpeg filters](https://ffmpeg.org/ffmpeg-filters.html) | Does the logo remain visible in the final crop? Can two phone recordings with different frame rates produce a 7–15 second clip with audio in sync? |
-| Editable timeline | Pair a video preview with source thumbnails and editable ranges. Peaks.js offers waveform display and segment interaction. Persist source IDs, in/out times, crop and order so the final render replays the editor’s choices. [Peaks.js](https://github.com/bbc/peaks.js) | Can an editor trim a quote, move the hook, fix a crop and reopen the same edit? Do preview and export agree within a frame? |
-| Live capture | Compare an encoder feeding MediaMTX with managed live ingest through Mux. Score overlapping chunks while recording, keep absolute media timestamps and deduplicate candidates across chunk boundaries. [MediaMTX](https://github.com/bluenviron/mediamtx) · [Mux live](https://www.mux.com/docs/guides/start-live-streaming) · [FFmpeg segmentation](https://ffmpeg.org/ffmpeg-formats.html#segment) | What input does the venue supply? Measure time from the end of a moment to an editable suggestion, and test reconnects and moments spanning two chunks. |
-
-## First comparison on real footage
-
-1. Use authorized recordings from three different events. Have two editors mark worthwhile moments and sponsor intervals before seeing any generated picks. Include a logo-negative recording, quiet interactions, mixed-language speech and a live cover.
-2. Run the existing baseline, the same shortlist with video-model ranking, and a model pass with coverage across the full recording. Compare the top five clips per event blind. Count editor-accepted clips, reference moments missed, false sponsor appearances and sponsor visibility after cropping.
-3. Record editor correction time, processing latency, actual cost per source hour and cost per accepted clip. Keep separate results for highlights and sponsors. Choose the simplest path that meets the team’s quality and turnaround targets.
-4. Wire the winning selector into a background job. Analyze long recordings in bounded, overlapping chunks using absolute source times, merge duplicates, save the edit list, and render on export. Checkpoint completed chunks so an interrupted job can resume. Harden the recorded-file path before benchmarking live capture.
-
-Automatic posting and image-quality verification are future work in the [P1 requirements](../pillar-1-event-clipping.md). Record findings, measurements and open decisions in the [status tracker](STATUS.md).
+- **Google Cloud Video Intelligence API (Logo Recognition):** Deprecated September 14, 2026; permanent shutdown **September 14, 2027**. Google directs new video workloads to Gemini.
+- **MediaPipe AutoFlip:** Unmaintained legacy C++ pipeline in `google-ai-edge/mediapipe`. Out of MVP scope; use simple FFmpeg crop/scale if reframing is added later.
+- **AudD for Chorus Boundaries:** Enterprise endpoint (`enterprise.audd.io`, billed at 1 request per 12s scanned) returns track metadata and `start_offset`/`end_offset`, not chorus vs. verse structure (which requires separate APIs like Audjust/Audial and breaks on live covers).
+- **TensorFlow Hub (`tfhub.dev`) YAMNet:** Standalone `tfhub.dev` UI was sunset and migrated to Kaggle Models (`google/yamnet`). Unnecessary TensorFlow dependency when FFmpeg loudness spikes + Gemini cover MVP needs.
+- **Peaks.js / MediaMTX / Mux / `mir-aidj/all-in-one`:** Excluded from 24h hackathon scope (no editable timeline or live RTMP/HLS ingest). Note: `mir-aidj/all-in-one` is MIT-licensed code, but carries heavy PyTorch/Demucs/NATTEN dependencies and separate checkpoint license checks.

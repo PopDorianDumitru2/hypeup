@@ -1,21 +1,15 @@
-# Pillar I status
+# Pillar I — Status
 
-Updated December 12, 2026. See the [event clipping requirements](../pillar-1-event-clipping.md) and [implementation options and costs](implementation-research.md).
+> [2026-12-12 10:37] [@Cristian Andrei Pop] Aligned Pillar I status with root `STATUS.md` and actual repository state.
 
-| Work | State | Evidence or next action |
+See [Root Status](../../STATUS.md), [Requirements](../pillar-1-event-clipping.md), and [Implementation Research](implementation-research.md).
+
+| Work | State | Notes / Next Action |
 | --- | --- | --- |
-| Requirements | Documented | Two selection modes, eight signals, editing and live support are in the requirements. |
-| Local baseline | Smoke-tested | A synthetic 48-second MP4 had a louder tone at 20–30 s. The local worker ranked 19.5–31.5 s first. All three exports measured 12 s. Four focused tests passed for window selection and logo matching. |
-| Implementation and cost research | First pass complete | The implementation note compares local, hybrid and managed paths, gives an itemized pilot budget and covers every P1 signal. |
-| Concert signal research | In progress | Investigating crowd response, artist speech, artist and fan interactions, musical structure and audio proximity. |
-| Sponsor detection and editing research | In progress | Investigating custom logos, crop tracking, hooks, mixed footage and the editable timeline. |
-| Live and managed service research | In progress | Comparing ingest and clipping options, cost, reconnects and latency. |
-| Evaluation on concert footage | Next | Label interesting moments and sponsor appearances independently. Include quiet interactions, camera cuts, logos near frame edges and intervals with no sponsor. |
-| Product decisions | Open | Define audio proximity, rules for mixing footage and the acceptable delay for live suggestions. |
+| Requirements & scope | Aligned | Scoped to lean Event Clip Studio (`EventClip` contract, up to 3 FFmpeg clips, 4 `reasonTag`s); timeline editor, live ingest, and audio proximity cut from MVP. |
+| Technical research & pricing | Verified | Web-verified Dec 2026 pricing and deprecations (`gemini-3.5-flash-lite`, Deepgram Nova-3); deprecated/unmaintained tools removed. |
+| `services/ai-worker/` implementation | Not started | Only `services/ai-worker/README.md` exists in the repo. Scheduled for 12h–24h sprint after Pillar II 12h closed loop (`POST /audit`) is working. |
 
-The worker and tests above exist in the local HypeUp prototype. The shared repository currently contains documentation. Real-event accuracy and end-to-end live latency still need measurement.
+## Activity Log
 
-## Activity log
-
-- **2026-12-12** — Reviewed P1, inspected the local media worker, tested the baseline on generated media and checked provider documentation. Paid API spend for this research was $0.
-- **2026-12-12** — Published the first implementation comparison and opened three parallel research tracks. Record each track’s evidence and next experiment in its own Markdown brief.
+- [2026-12-12 10:37] [@Cristian Andrei Pop] Audited Pillar I docs against `AGENTS.md`, `DECISIONS.md`, `contracts/`, and web sources; removed uncommitted prototype claims, deprecated Cloud Video Intelligence / MediaPipe AutoFlip, and out-of-scope timeline/live-ingest requirements.

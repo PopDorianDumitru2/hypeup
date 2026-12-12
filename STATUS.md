@@ -15,7 +15,7 @@
 ## In Progress
 | Git User | Lane | Branch | Task | Updated |
 | :--- | :--- | :--- | :--- | :--- |
-| @Cristian Andrei Pop | Setup | `main` | Bootstrapped monorepo skeleton & shared contracts | 2026-12-12 10:23 |
+| @Cristian Andrei Pop | All Pillars (SWE 1 / 2 / 3) | `main` | Pillar I aligned; ready to lock 12h closed-loop API spec & scaffold web/api/ai-worker | 2026-12-12 10:37 |
 
 ## Blocked / Needs Sync
 | Git User | Blocker | Needs From | Updated |
@@ -26,3 +26,4 @@
 | Git User | Lane | Summary | Commit / Tag | Completed |
 | :--- | :--- | :--- | :--- | :--- |
 | @Cristian Andrei Pop | Setup | Added `AGENTS.md`, `STATUS.md`, `DECISIONS.md`, `contracts/`, and attribution hook | bootstrap | 2026-12-12 10:23 |
+| @Cristian Andrei Pop | Docs / Pillar I | Audited Pillar I docs, cut deprecated/unverified claims, and aligned repo configs | working-tree | 2026-12-12 10:37 |
